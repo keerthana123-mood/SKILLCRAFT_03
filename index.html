@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NTX — Neon Tic-Tac-Gaming (Online)</title>
+
+  <!-- Optional Firebase SDK (used only if you paste firebaseConfig below) -->
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.24.0/firebase-database-compat.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <!-- use your uploaded logo path here (keeps original file path you uploaded) -->
+      <img src="/mnt/data/Screenshot 2025-11-15 133009.png" alt="NTX logo" class="logo-img">
+      <div>
+        <h1 class="brand-title">🎮 NTX</h1>
+        <div class="brand-sub">Neon Tic-Tac-Gaming</div>
+      </div>
+    </div>
+
+    <div class="controls-top">
+      <label class="small" for="themeSelect">Theme</label>
+      <select id="themeSelect" class="select arrow">
+        <option value="classic">Classic (avatar)</option>
+        <option value="emoji">Emoji (🙂 / 😈)</option>
+        <option value="neon">Neon (✖️ / 🔵)</option>
+      </select>
+
+      <label class="small" for="modeSelect">Opponent</label>
+      <select id="modeSelect" class="select arrow">
+        <option value="pvp">Player vs Player (local)</option>
+        <option value="ai_easy">Computer — Easy</option>
+        <option value="ai_med">Computer — Medium</option>
+        <option value="ai_hard">Computer — Hard</option>
+        <option value="online">Play Online (create/join)</option>
+      </select>
+
+      <button id="startBtn" class="btn primary">Start / Restart</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: avatars & scores -->
+    <aside class="panel left">
+      <h2>Choose Avatar (for X)</h2>
+      <div class="avatars" id="avatars">
+        <div class="avatar" data-emoji="🙂">🙂</div>
+        <div class="avatar" data-emoji="😎">😎</div>
+        <div class="avatar" data-emoji="🤖">🤖</div>
+        <div class="avatar" data-emoji="👽">👽</div>
+        <div class="avatar" data-emoji="🐱">🐱</div>
+      </div>
+
+      <div class="scores">
+        <div class="score"><span>X Wins:</span> <strong id="xWins">0</strong></div>
+        <div class="score"><span>O Wins:</span> <strong id="oWins">0</strong></div>
+        <div class="score"><span>Draws:</span> <strong id="draws">0</strong></div>
+        <button id="resetScores" class="btn ghost">Reset Scores</button>
+      </div>
+
+      <div style="margin-top:12px">
+        <strong>Online Room</strong>
+        <div id="roomControls" style="margin-top:8px">
+          <button id="createRoomBtn" class="btn small">Create Room</button>
+          <input id="roomInput" placeholder="Paste room code / URL" style="padding:8px;border-radius:8px;border:none;background:#071426;color:#eaf6ff;width:100%;margin-top:8px" />
+          <button id="joinRoomBtn" class="btn small ghost" style="margin-top:8px">Join Room</button>
+          <div id="roomLink" style="margin-top:8px;color:var(--muted);word-break:break-all"></div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER: board -->
+    <section class="panel center">
+      <div class="status-row">
+        <div id="turnDisplay" class="turn">Ready — press Start</div>
+        <div class="action-buttons">
+          <button id="undoBtn" class="btn small">Undo</button>
+          <button id="resetBtn" class="btn danger">Reset</button>
+        </div>
+      </div>
+
+      <div id="board" class="board" role="grid" aria-label="Tic tac toe board">
+        <div class="cell" data-i="0"></div>
+        <div class="cell" data-i="1"></div>
+        <div class="cell" data-i="2"></div>
+        <div class="cell" data-i="3"></div>
+        <div class="cell" data-i="4"></div>
+        <div class="cell" data-i="5"></div>
+        <div class="cell" data-i="6"></div>
+        <div class="cell" data-i="7"></div>
+        <div class="cell" data-i="8"></div>
+      </div>
+
+      <div id="result" class="result muted"></div>
+      <canvas id="confetti" class="confetti"></canvas>
+    </section>
+
+    <!-- RIGHT: extras -->
+    <aside class="panel right">
+      <h3>Extras</h3>
+      <ul class="features">
+        <li>Local PvP (share device)</li>
+        <li>Computer opponent (Easy / Medium / Hard)</li>
+        <li>Emoji avatars (visible & clear)</li>
+        <li>Real Online fallback: create room → share link → friend joins (BroadcastChannel / storage fallback)</li>
+      </ul>
+
+      <div class="selected">
+        <div class="muted small">Selected avatar for X</div>
+        <div id="selectedAvatar" class="selected-avatar">🙂</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Optional: If you have Firebase config, paste it here as "firebaseConfig". 
+       If left empty or not replaced, app uses the local BroadcastChannel/localStorage fallback.
+  -->
+  <script>
+    // ---------------------------
+    // Paste your Firebase config here for real cross-device online play.
+    // Example format (replace with your project's values):
+    //
+    // window.firebaseConfig = {
+    //   apiKey: "YOUR_API_KEY",
+    //   authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    //   databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    //   projectId: "YOUR_PROJECT_ID",
+    //   storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    //   messagingSenderId: "SENDER_ID",
+    //   appId: "APP_ID"
+    // };
+    //
+    // If you leave it empty, the app will use the BroadcastChannel/localStorage fallback.
+    // ---------------------------
+    window.firebaseConfig = {
+      // paste firebase config object here if you want real cross-device online play
+    };
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>
